@@ -1,77 +1,97 @@
 'use strict';
 document.documentElement.classList.add('js');
 
-// Current year in footer
-var yearEl = document.getElementById('year');
-if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+/* Hero photo slideshow: 4.5s crossfade, arrows + dots, pause on
+   hover/focus/touch, no auto-advance for reduced-motion users. */
+(function () {
+  var box = document.getElementById('slideshow');
+  if (!box) return;
+  var slides = Array.prototype.slice.call(box.querySelectorAll('.slide'));
+  var caption = document.getElementById('slide-caption');
+  var dotsBox = document.getElementById('slide-dots');
+  if (!slides.length) return;
 
-// Header shadow on scroll
-var header = document.querySelector('.site-header');
-function onScroll() {
-  if (header) header.classList.toggle('scrolled', window.scrollY > 8);
-}
-window.addEventListener('scroll', onScroll, { passive: true });
-onScroll();
-
-// Mobile navigation
-var toggle = document.getElementById('navToggle');
-var nav = document.getElementById('siteNav');
-if (toggle && nav) {
-  toggle.addEventListener('click', function () {
-    var open = nav.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  var captions = slides.map(function (s) {
+    var img = s.querySelector('img');
+    return img ? img.alt : '';
   });
-  nav.addEventListener('click', function (event) {
-    if (event.target.closest('a')) {
-      nav.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label', 'Open menu');
-    }
+
+  var dots = captions.map(function (text, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'slide-dot' + (i === 0 ? ' is-active' : '');
+    b.setAttribute('aria-label', 'Show photo ' + (i + 1) + ': ' + text);
+    b.addEventListener('click', function () { go(i); restart(); });
+    dotsBox.appendChild(b);
+    return b;
   });
-}
 
-// Reveal-on-scroll animation (content stays visible without JS)
-var revealEls = document.querySelectorAll('.reveal');
-if ('IntersectionObserver' in window) {
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('in');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-  revealEls.forEach(function (el) { observer.observe(el); });
-} else {
-  revealEls.forEach(function (el) { el.classList.add('in'); });
-}
+  var index = 0;
+  var timer = null;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Admission enquiry -> WhatsApp. Nothing is sent to or stored on this website.
-var form = document.getElementById('enquiryForm');
-if (form) {
+  function go(i) {
+    index = (i + slides.length) % slides.length;
+    slides.forEach(function (s, j) { s.classList.toggle('is-active', j === index); });
+    dots.forEach(function (d, j) { d.classList.toggle('is-active', j === index); });
+    if (caption) caption.textContent = captions[index];
+  }
+  function start() {
+    if (reduced || timer) return;
+    timer = window.setInterval(function () { go(index + 1); }, 4500);
+  }
+  function stop() {
+    if (timer) { window.clearInterval(timer); timer = null; }
+  }
+  function restart() { stop(); start(); }
+
+  box.querySelector('.slide-prev').addEventListener('click', function () { go(index - 1); restart(); });
+  box.querySelector('.slide-next').addEventListener('click', function () { go(index + 1); restart(); });
+
+  box.addEventListener('mouseenter', stop);
+  box.addEventListener('mouseleave', start);
+  box.addEventListener('focusin', stop);
+  box.addEventListener('focusout', start);
+  box.addEventListener('touchstart', stop, { passive: true });
+  box.addEventListener('touchend', function () {
+    window.setTimeout(start, 6000);
+  }, { passive: true });
+
+  go(0);
+  start();
+})();
+
+/* Admission enquiry: builds a WhatsApp message on the visitor's phone.
+   Nothing is stored on this website. */
+(function () {
+  var form = document.getElementById('enquiry-form');
+  if (!form) return;
+  var error = document.getElementById('form-error');
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    var name = document.getElementById('parentName').value.trim();
-    var childClass = document.getElementById('childClass').value.trim();
-    var message = document.getElementById('message').value.trim();
-    var error = document.getElementById('formError');
+    var parent = form.elements.parent.value.trim();
+    var child = form.elements.child.value.trim();
+    var klass = form.elements['class'].value.trim();
+    var message = form.elements.message.value.trim();
 
-    if (!name || !childClass) {
-      if (error) error.hidden = false;
-      (!name ? document.getElementById('parentName') : document.getElementById('childClass')).focus();
+    if (!parent || !klass) {
+      error.hidden = false;
+      (parent ? form.elements['class'] : form.elements.parent).focus();
       return;
     }
-    if (error) error.hidden = true;
+    error.hidden = true;
 
     var lines = [
-      'Hello Elshaddai Schools, I want to ask about admission.',
-      'My name: ' + name,
-      'Class: ' + childClass
+      'Hello Elshaddai Schools, my name is ' + parent + '.',
+      'I want to ask about admission' + (child ? ' for ' + child : '') + ' into ' + klass + '.'
     ];
-    if (message) lines.push('Message: ' + message);
+    if (message) lines.push(message);
 
-    var url = 'https://wa.me/2348068686217?text=' + encodeURIComponent(lines.join('\n'));
-    window.open(url, '_blank', 'noopener');
+    window.open(
+      'https://wa.me/2348068686217?text=' + encodeURIComponent(lines.join('\n')),
+      '_blank',
+      'noopener'
+    );
   });
-}
+})();
