@@ -1,0 +1,1 @@
+{"description":"Elshaddai Schools, Likke Iheaka — public website for Altare free hosting. No dependencies.","engines":{"node":">=18"},"main":"server.js","name":"elshaddai-schools-altare","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
