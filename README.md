@@ -13,9 +13,17 @@ WhatsApp message on the visitor's phone and opens `wa.me/2348068686217`.
 | --- | --- |
 | `server.js` | Zero-dependency Node.js server (built-in `http` only). Serves `public/`, adds security headers, answers `/health`. |
 | `package.json` | `npm start` runs `node server.js`. No dependencies, so no install/build step and no paid add-ons. |
-| `public/index.html` | The whole public site: Home, About, Classes, Admissions, News, Contact. Own inline SVG school illustration — no external images, fonts or CDN. |
-| `public/styles.css` | Blue / white / gold responsive styling, mobile menu, reduced-motion support. |
-| `public/app.js` | Mobile nav, scroll reveal, WhatsApp enquiry builder. |
+| `public/index.html` | The whole public site: hero photo slideshow, About, Classes, News, Gallery, Admissions, School fees, Contact. No external fonts or CDN. |
+| `public/styles.css` | Deep green / cream / ochre-gold design matching the original school site, responsive, reduced-motion support. |
+| `public/app.js` | Hero slideshow (4.5s crossfade, arrows/dots, pause on hover/focus/touch) and WhatsApp enquiry builder. |
+| `public/images/` | Six school photos (hero, teacher-class, assembly, classroom, teacher, classroom-group), compressed for mobile. |
+
+**Photos note:** the six images are the starter photos carried over from the original
+school site (football/running starter images were deliberately excluded). They are
+replaceable later — swap the files in `public/images/` (keep the same names, or update
+the `<img>` paths/captions in `public/index.html`) with real school photos, then
+redeploy. Captions are generic; do not present the starter photos as verified photos
+of Elshaddai pupils.
 
 The server listens on `process.env.PORT` (default `10000`), which is what Altare provides.
 Health check: `GET /health` returns `{"status":"ok", ...}`.
@@ -59,10 +67,12 @@ If Altare offers a zip/upload deploy instead of GitHub, upload `elshaddai-altare
 
 ## Updating the website later
 
-Edit the text in `public/index.html` (news, admissions wording, phone number), commit/push
-(or re-upload the zip), and redeploy on Altare. There is no admin login to update from a
-phone — content changes go through the files, so keep a copy of this folder as the source
-of truth and back it up before replacing the test app.
+Edit the text in `public/index.html` (news, admissions wording, phone number) or swap
+photos in `public/images/`, commit/push (or re-upload the zip), and redeploy on Altare.
+There is no admin login yet — content changes go through the files. A database/admin
+phase (news/gallery/enquiries editable without code, secure login, results/fees kept
+private) is planned next, after this photo/design version is verified live; the
+original Muse school space and its database remain untouched as backup.
 
 ## Facts used (do not invent more)
 
